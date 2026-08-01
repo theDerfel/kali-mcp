@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nmaprun scanner="nmap" args="nmap -sV -oX - example.com" start="1700000000">
+  <host>
+    <status state="up" reason="syn-ack" reason_ttl="64"/>
+    <address addr="93.184.216.34" addrtype="ipv4"/>
+    <hostnames>
+      <hostname name="example.com" type="user"/>
+    </hostnames>
+    <ports>
+      <port protocol="tcp" portid="80">
+        <state state="open" reason="syn-ack" reason_ttl="64"/>
+        <service name="http" product="nginx" version="1.25.3" extrainfo=""/>
+      </port>
+      <port protocol="tcp" portid="443">
+        <state state="open" reason="syn-ack" reason_ttl="64"/>
+        <service name="https" product="nginx" version="1.25.3"/>
+      </port>
+      <port protocol="tcp" portid="22">
+        <state state="closed" reason="conn-refused" reason_ttl="0"/>
+        <service name="ssh" method="table" conf="3"/>
+      </port>
+    </ports>
+  </host>
+  <runstats>
+    <finished time="1700000010" timestr="Thu Aug  1 00:00:10 2026"/>
+  </runstats>
+</nmaprun>

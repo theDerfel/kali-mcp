@@ -1,0 +1,45 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Testes
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.pytest_tmp/
+junit.xml
+
+# Ambiente virtual
+venv/
+.venv/
+env/
+
+# Artefatos do projeto
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+
+# Cache do MCP / fetcher local
+data/fetcher_cache/
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Variáveis de ambiente locais
+.env
+.env.local
