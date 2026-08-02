@@ -1,10 +1,10 @@
 """
-Aliases de wordlists.
+Wordlist aliases.
 
-Os paths apontam para dentro do container Kali (não do host) porque toda
-execução passa por `runner.py` → `distrobox enter kali -- ...`.
+The paths point inside the Kali container (not the host) because every
+execution goes through `runner.py` → `distrobox enter kali -- ...`.
 
-Não aceitamos paths arbitrários. O usuário sempre passa um alias.
+We do not accept arbitrary paths. The user always passes an alias.
 """
 
 from __future__ import annotations
@@ -12,9 +12,9 @@ from __future__ import annotations
 from typing import Final
 
 WORDLISTS: Final[dict[str, str]] = {
-    # Wordlist clássica de senhas (presente por default em apt install kali-linux-large)
+    # Classic password wordlist (present by default after apt install kali-linux-large)
     "rockyou": "/usr/share/wordlists/rockyou.txt",
-    "rockyou-small": "/usr/share/wordlists/rockyou.txt.gz",  # alguns setups comprimem
+    "rockyou-small": "/usr/share/wordlists/rockyou.txt.gz",  # some setups keep it compressed
     # Discovery (SecLists)
     "directory-medium": "/usr/share/seclists/Discovery/Web-Content/directory-list-2.3-medium.txt",
     "directory-small": "/usr/share/seclists/Discovery/Web-Content/directory-list-2.3-small.txt",
@@ -34,18 +34,18 @@ WORDLISTS: Final[dict[str, str]] = {
 
 def resolve_wordlist(alias: str) -> str:
     """
-    Resolve um alias de wordlist para seu path no container.
+    Resolves a wordlist alias to its path inside the container.
 
-    Lança `KeyError` para alias desconhecido. Nunca devolve path arbitrário.
+    Raises `KeyError` for an unknown alias. Never returns an arbitrary path.
     """
     if not isinstance(alias, str) or not alias:
-        raise KeyError("alias deve ser string não vazia")
+        raise KeyError("alias must be a non-empty string")
     try:
         return WORDLISTS[alias]
     except KeyError:
-        raise KeyError(f"alias de wordlist desconhecido: {alias!r}") from None
+        raise KeyError(f"unknown wordlist alias: {alias!r}") from None
 
 
 def list_aliases() -> list[str]:
-    """Retorna a lista de aliases conhecidos."""
+    """Returns the list of known aliases."""
     return sorted(WORDLISTS.keys())

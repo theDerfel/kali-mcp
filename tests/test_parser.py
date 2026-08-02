@@ -1,4 +1,4 @@
-"""Testa parsers de saídas estruturadas."""
+"""Tests structured output parsers."""
 
 from __future__ import annotations
 

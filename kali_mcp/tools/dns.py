@@ -1,10 +1,10 @@
 """
-dns.py — enumeração de DNS e subdomínios.
+dns.py — DNS and subdomain enumeration.
 
 Wrappers:
-- subfinder: descoberta passiva de subdomínios (saída JSON)
-- amass: enumeração de subdomínios (saída JSON quando suportada)
-- dnsx: resolução e probing DNS (saída JSON)
+- subfinder: passive subdomain discovery (JSON output)
+- amass: subdomain enumeration (JSON output when supported)
+- dnsx: DNS resolution and probing (JSON output)
 """
 
 from __future__ import annotations
@@ -22,11 +22,11 @@ def subfinder_scan(
     timeout_s: float = 600.0,
 ) -> dict[str, Any]:
     """
-    Executa `subfinder` com saída JSONL.
+    Runs `subfinder` with JSONL output.
 
     Args:
-        domain: domínio alvo (`example.com`).
-        recursive: ativa enumeração recursiva.
+        domain: target domain (`example.com`).
+        recursive: enables recursive enumeration.
     """
     args = ["-d", domain, "-json", "-silent", "-nW"]
     if recursive:
@@ -51,10 +51,10 @@ def amass_scan(
     timeout_s: float = 900.0,
 ) -> dict[str, Any]:
     """
-    Executa `amass` em modo passivo ou ativo.
+    Runs `amass` in passive or active mode.
 
-    Saída bruta (amass não tem JSON estável cross-versions, mas emite
-    lista de subdomínios; mantemos em `stdout`).
+    Raw output (amass has no stable JSON across versions, but emits a
+    list of subdomains; we keep it in `stdout`).
     """
     args = ["enum"]
     if passive:
@@ -78,16 +78,17 @@ def dnsx_resolve(
     timeout_s: float = 600.0,
 ) -> dict[str, Any]:
     """
-    Resolve hosts via `dnsx`.
+    Resolves hosts via `dnsx`.
 
     Args:
-        hosts: lista de hosts/domínios OU path de arquivo dentro do container.
-        json_output: ativa `-json`.
+        hosts: list of hosts/domains OR a file path inside the container.
+        json_output: enables `-json`.
     """
     if isinstance(hosts, list):
-        # Usa stdin via "-l <(echo)"? distrbox complica. Pré-criamos arquivo.
-        # Alternativa prática: passar hosts via stdin seria mais limpo, mas distrobox
-        # enter dificulta pipes. Mantemos string única com lista, que dnsx aceita.
+        # Use stdin via "-l <(echo)"? distrobox complicates it. We pre-create a file.
+        # Practical alternative: passing hosts via stdin would be cleaner, but
+        # distrobox enter makes piping hard. We keep a single comma-joined string,
+        # which dnsx accepts.
         hosts_arg = ",".join(hosts)
     else:
         hosts_arg = hosts
@@ -95,7 +96,7 @@ def dnsx_resolve(
     args = ["-silent"]
     if json_output:
         args.append("-json")
-    # dnsx aceita múltiplos domínios posicionais
+    # dnsx accepts multiple positional domains
     args += hosts_arg.split(",")
 
     r = run("dnsx", args, timeout_s=timeout_s)

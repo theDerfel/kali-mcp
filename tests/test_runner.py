@@ -1,4 +1,4 @@
-"""Testa o runner: montagem de argv sem shell, timeouts, retorno estruturado."""
+"""Tests the runner: argv assembly without shell, timeouts, structured return."""
 
 from __future__ import annotations
 
@@ -10,14 +10,14 @@ from kali_mcp.runner import RunResult, run
 
 
 class TestArgumentBuilding:
-    """Verifica que argv é montado como lista (segurança: sem shell)."""
+    """Verifies argv is built as a list (security: no shell)."""
 
     @patch("kali_mcp.runner.subprocess.run")
     def test_run_mounts_argv_as_list(self, mock_run):
         mock_run.return_value = MagicMock(
             returncode=0, stdout="ok", stderr=""
         )
-        # Nunca string única
+        # Never a single string
         run("nmap", ["-sV", "-oX", "-", "target.example.com"])
         cmd = mock_run.call_args[0][0]
         assert cmd == [
@@ -45,7 +45,7 @@ class TestArgumentBuilding:
 
 
 class TestTimeoutHandling:
-    """Garante que TimeoutExpired vira RunResult.timeout_hit=True."""
+    """Ensures TimeoutExpired becomes RunResult.timeout_hit=True."""
 
     @patch("kali_mcp.runner.subprocess.run")
     def test_timeout_returns_structured_result(self, mock_run):
@@ -60,7 +60,7 @@ class TestTimeoutHandling:
 
 
 class TestInputValidation:
-    """Inputs inválidos falham rápido."""
+    """Invalid inputs fail fast."""
 
     def test_empty_tool_raises(self):
         with pytest.raises(ValueError):
@@ -92,4 +92,4 @@ class TestRunResultDataclass:
         assert d["exit_code"] == 0
         assert d["duration_s"] == 1.234
         assert d["command"][0] == "distrobox"
-        assert "result" not in d  # RunResult não carrega resultado parseado
+        assert "result" not in d  # RunResult does not carry a parsed result

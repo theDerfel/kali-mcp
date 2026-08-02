@@ -1,9 +1,9 @@
 """
-Parsers para saídas estruturadas das ferramentas.
+Parsers for structured tool outputs.
 
-Identidade chave: nenhum parser propaga exceção para o caller. Em caso de
-problema, devolvemos payload neutro com `parse_error` para que a chain
-MCP sempre responda JSON.
+Key contract: no parser propagates an exception to the caller. On failure,
+we return a neutral payload with `parse_error` so the MCP chain always
+responds with JSON.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from typing import Any
 
 
 def parse_json(text: str) -> Any:
-    """Tenta parsear JSON; em falha devolve dict com texto original."""
+    """Tries to parse JSON; on failure returns a dict with the original text."""
     if not text or not text.strip():
         return None
     try:
@@ -29,7 +29,7 @@ def parse_json(text: str) -> Any:
 
 
 def parse_jsonl(text: str) -> list[dict[str, Any]]:
-    """Parseia JSONL (uma linha por objeto)."""
+    """Parses JSONL (one object per line)."""
     if not text or not text.strip():
         return []
     out: list[dict[str, Any]] = []
@@ -47,7 +47,7 @@ def parse_jsonl(text: str) -> list[dict[str, Any]]:
 
 
 def parse_csv(text: str) -> list[dict[str, str]]:
-    """Parseia CSV simples (string IO)."""
+    """Parses a simple CSV (string IO)."""
     if not text or not text.strip():
         return []
     reader = csv.DictReader(io.StringIO(text))
@@ -56,9 +56,9 @@ def parse_csv(text: str) -> list[dict[str, str]]:
 
 def parse_nmap_xml(xml_text: str) -> dict[str, Any]:
     """
-    Converte XML do nmap (`-oX -`) em dict estruturado.
+    Converts nmap XML output (`-oX -`) into a structured dict.
 
-    Estrutura:
+    Structure:
         {
             "scanner": "nmap",
             "args": "...",
@@ -150,9 +150,9 @@ def raw_payload(
     parse_error: str | None = None,
 ) -> dict[str, Any]:
     """
-    Monta payload padronizado no esquema comum do dispatcher.
+    Builds a standardized payload using the dispatcher's common schema.
 
-    padrão:
+    shape:
         {
             "result": ...,
             "stdout": "...",

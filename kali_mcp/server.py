@@ -1,11 +1,11 @@
 """
-Servidor MCP: expone ferramentas do Kali Linux via Distrobox.
+MCP server: exposes Kali Linux tools via Distrobox.
 
-Registra tools tipadas por categoria e duas tools genéricas:
-- `kali_run`: executa qualquer binário dentro do Kali
-- `kali_tools`: lista binários disponíveis
+Registers typed tools per category and two generic tools:
+- `kali_run`: runs any binary inside Kali
+- `kali_tools`: lists available binaries
 
-Roda via stdio, lançado pelo cliente MCP (Claude Code, OpenCode, etc.).
+Runs over stdio, launched by the MCP client (Claude Code, OpenCode, etc.).
 """
 
 from __future__ import annotations
@@ -53,7 +53,7 @@ from .tools.misc import (
     wpscan_run,
 )
 
-# Logging estruturado: INFO por default, audit-friendly.
+# Structured logging: INFO by default, audit-friendly.
 logging.basicConfig(
     level=os.environ.get("KALI_MCP_LOG_LEVEL", "INFO"),
     format="%(asctime)s %(name)s %(levelname)s %(message)s",
@@ -63,7 +63,7 @@ logger = logging.getLogger("kali_mcp.server")
 mcp = FastMCP("kali-mcp")
 
 
-# Categorias (mantemos ordem para apresentação organizada no cliente MCP).
+# Categories (we keep the order for an organized presentation in the MCP client).
 
 # --- scanning ---
 mcp.tool(name="nmap_scan")(nmap_scan)
@@ -101,13 +101,13 @@ mcp.tool(name="msf_search_modules")(msf_search_modules)
 mcp.tool(name="theharvester_scan")(theharvester_scan)
 mcp.tool(name="wpscan_run")(wpscan_run)
 
-# --- dispatcher genérico ---
+# --- generic dispatcher ---
 mcp.tool(name="kali_run")(kali_run)
 mcp.tool(name="kali_tools")(kali_tools)
 
 
 def main() -> None:
-    """Entry point para CLI."""
+    """CLI entry point."""
     logger.info("kali-mcp starting (container=%s)",
                 os.environ.get("KALI_MCP_CONTAINER", "kali"))
     mcp.run()

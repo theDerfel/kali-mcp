@@ -1,11 +1,11 @@
 """
-web.py — fuzzing, directory bruteforce, scanning web e SQLi.
+web.py — fuzzing, directory bruteforce, web scanning and SQLi.
 
 Wrappers:
-- ffuf: fuzzer HTTP
+- ffuf: HTTP fuzzer
 - gobuster: directory/file bruteforce
-- nikto: scanner de vulnerabilidades web
-- sqlmap: detecção e exploração de SQL injection
+- nikto: web vulnerability scanner
+- sqlmap: SQL injection detection and exploitation
 """
 
 from __future__ import annotations
@@ -30,17 +30,17 @@ def ffuf_scan(
     timeout_s: float = 600.0,
 ) -> dict[str, Any]:
     """
-    Executa `ffuf` em uma URL.
+    Runs `ffuf` against a URL.
 
     Args:
-        url: URL alvo. Se não contiver `FUZZ`, modo padrão.
-        wordlist_alias: alias de wordlist (resolvido por `wordlists.py`).
-        wordlist_path: path direto no container (apenas se alias=None).
-        method: método HTTP.
-        headers: cabeçalhos extras (`["X-Api: 1"]`).
-        match_codes: filtrar por status (`[200, 204]`).
-        filter_size: filtrar por tamanho da resposta.
-        recursion: ativar recursão.
+        url: target URL. If it does not contain `FUZZ`, default mode.
+        wordlist_alias: wordlist alias (resolved by `wordlists.py`).
+        wordlist_path: direct path inside the container (only when alias=None).
+        method: HTTP method.
+        headers: extra headers (`["X-Api: 1"]`).
+        match_codes: filter by status (`[200, 204]`).
+        filter_size: filter by response size.
+        recursion: enable recursion.
     """
     from ..wordlists import resolve_wordlist
 
@@ -52,7 +52,7 @@ def ffuf_scan(
     elif wordlist_path:
         args += ["-w", wordlist_path]
     else:
-        raise ValueError("é obrigatório wordlist_alias ou wordlist_path")
+        raise ValueError("either wordlist_alias or wordlist_path is required")
     # Headers
     if headers:
         for h in headers:
@@ -88,19 +88,19 @@ def gobuster_scan(
     timeout_s: float = 600.0,
 ) -> dict[str, Any]:
     """
-    Executa `gobuster` em modo dir/dns/vhost.
+    Runs `gobuster` in dir/dns/vhost mode.
 
     Args:
-        url: URL base OU domínio (depende do modo).
-        mode: "dir", "dns" ou "vhost".
-        wordlist_alias: alias de wordlist (default: directory-medium).
-        extensions: extensões adicionais (`["php", "html"]`).
-        status_codes: códigos a exibir (`[200, 204, 301, 302]`).
+        url: base URL or domain (depending on the mode).
+        mode: "dir", "dns" or "vhost".
+        wordlist_alias: wordlist alias (default: directory-medium).
+        extensions: additional extensions (`["php", "html"]`).
+        status_codes: codes to display (`[200, 204, 301, 302]`).
     """
     from ..wordlists import resolve_wordlist
 
     if mode not in ("dir", "dns", "vhost", "fuzz"):
-        raise ValueError(f"mode inválido: {mode!r}")
+        raise ValueError(f"invalid mode: {mode!r}")
     wpath = resolve_wordlist(wordlist_alias)
 
     args: list[str] = [mode, "-u", url, "-w", wpath]
@@ -129,7 +129,7 @@ def nikto_scan(
     timeout_s: float = 900.0,
 ) -> dict[str, Any]:
     """
-    Executa `nikto` (saída em texto, intenção de auditoria aprofundada).
+    Runs `nikto` (text output, intended for in-depth auditing).
     """
     args: list[str] = ["-h", target]
     if port is not None:
@@ -160,21 +160,21 @@ def sqlmap_scan(
     timeout_s: float = 900.0,
 ) -> dict[str, Any]:
     """
-    Executa `sqlmap` em uma URL.
+    Runs `sqlmap` against a URL.
 
     Args:
-        url: URL alvo com parâmetro injetável.
-        data: corpo de POST (ex.: "id=1").
+        url: target URL with an injectable parameter.
+        data: POST body (e.g.: "id=1").
         cookie: cookie header.
-        level: 1..5 (cobertura de payloads).
-        risk: 1..3 (risco de payloads perigosos).
-        dbms: força DBMS (`"mysql"`, `"postgresql"`).
-        batch: assume defaults não-interativos.
+        level: 1..5 (payload coverage).
+        risk: 1..3 (risk of dangerous payloads).
+        dbms: force DBMS (`"mysql"`, `"postgresql"`).
+        batch: assume non-interactive defaults.
     """
     if not 1 <= level <= 5:
-        raise ValueError("level deve estar entre 1 e 5")
+        raise ValueError("level must be between 1 and 5")
     if not 1 <= risk <= 3:
-        raise ValueError("risk deve estar entre 1 e 3")
+        raise ValueError("risk must be between 1 and 3")
 
     args: list[str] = ["-u", url]
     if data:

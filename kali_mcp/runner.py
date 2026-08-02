@@ -1,13 +1,13 @@
 """
-Runner único: ponto de entrada para toda execução de ferramenta.
+Single runner: entry point for every tool execution.
 
-Características obrigatórias:
-- shell=False em todas as chamadas
-- argv sempre como lista
-- timeout configurável
-- stdout e stderr capturados
-- retorno estruturado
-- logging estruturado de auditoria
+Mandatory characteristics:
+- shell=False on every call
+- argv always as a list
+- configurable timeout
+- stdout and stderr captured
+- structured return value
+- structured audit logging
 """
 
 from __future__ import annotations
@@ -21,14 +21,14 @@ from typing import Sequence
 
 logger = logging.getLogger("kali_mcp.runner")
 
-# Defaults
+# Defaults. These values are overridable at the module level via env vars.
 _DEFAULT_CONTAINER = "kali"
 _DEFAULT_TIMEOUT_S = 600.0
 
 
 @dataclass(frozen=True)
 class RunResult:
-    """Resultado padronizado de uma execução de ferramenta."""
+    """Standardized result of a tool execution."""
 
     tool: str
     args: tuple[str, ...]
@@ -40,7 +40,7 @@ class RunResult:
     command: tuple[str, ...] = field(default_factory=tuple)
 
     def to_dict(self) -> dict:
-        """Converte para dicionário JSON-serializável."""
+        """Converts to a JSON-serializable dictionary."""
         return {
             "tool": self.tool,
             "args": list(self.args),
@@ -54,7 +54,7 @@ class RunResult:
 
 
 def _container_name() -> str:
-    """Resolve o nome do container; permite override via env."""
+    """Resolves the container name; allows override via env."""
     return os.environ.get("KALI_MCP_CONTAINER", _DEFAULT_CONTAINER)
 
 
@@ -67,25 +67,25 @@ def run(
     check: bool = False,
 ) -> RunResult:
     """
-    Executa `tool` com os argumentos `args` dentro do container Distrobox.
+    Executes `tool` with the arguments `args` inside the Distrobox container.
 
     Args:
-        tool: nome do binário dentro do Kali (ex.: 'nmap').
-        args: lista de argumentos; nunca é tratada como string única.
-        timeout_s: timeout total em segundos (default 600).
-        container: nome do container distrobox; default `kali`.
-        check: se True, levanta `subprocess.CalledProcessError` em exit != 0.
+        tool: binary name inside Kali (e.g.: 'nmap').
+        args: list of arguments; never treated as a single string.
+        timeout_s: total timeout in seconds (default 600).
+        container: distrobox container name; default `kali`.
+        check: if True, raises `subprocess.CalledProcessError` on exit != 0.
 
     Returns:
-        RunResult sempre preenchido, mesmo em caso de timeout.
+        RunResult always populated, even on timeout.
     """
     if not isinstance(tool, str) or not tool:
-        raise ValueError("tool deve ser string não vazia")
+        raise ValueError("tool must be a non-empty string")
     if not isinstance(args, (list, tuple)):
-        raise ValueError("args deve ser lista ou tupla")
+        raise ValueError("args must be a list or tuple")
 
     container_name = container or _container_name()
-    # CRÍTICO: shell=False; argv como lista; nunca montamos string única.
+    # CRITICAL: shell=False; argv as a list; we never build a single string.
     cmd: list[str] = ["distrobox", "enter", container_name, "--", tool, *args]
 
     logger.info(
@@ -100,9 +100,9 @@ def run(
     try:
         completed = subprocess.run(
             cmd,
-            shell=False,            # SEMPRE
-            capture_output=True,    # captura stdout+stderr
-            text=True,              # decodifica como texto
+            shell=False,            # ALWAYS
+            capture_output=True,    # capture stdout+stderr
+            text=True,              # decode as text
             timeout=timeout_s,
             check=check,
         )
@@ -125,7 +125,7 @@ def run(
             timeout_s,
             duration,
         )
-        # Em timeout, subprocess deixa atributos parciais; capturamos o que houver.
+        # On timeout, subprocess leaves partial attributes; we capture whatever is there.
         stdout = exc.stdout.decode("utf-8", errors="replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
         stderr = exc.stderr.decode("utf-8", errors="replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
         return RunResult(
@@ -139,7 +139,7 @@ def run(
             command=tuple(cmd),
         )
     except FileNotFoundError as exc:
-        # distrobox ausente ou tool não encontrado dentro do container.
+        # distrobox missing or tool not found inside the container.
         duration = time.monotonic() - started
         logger.error("runner.not_found err=%s", exc)
         return RunResult(

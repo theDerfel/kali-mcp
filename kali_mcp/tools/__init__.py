@@ -1,10 +1,10 @@
 """
-Wrappers tipados para as ferramentas mais usadas do Kali.
+Typed wrappers for the most used Kali tools.
 
-Cada wrapper:
-- argumentos tipados via kwargs
-- monta lista de argv
-- delega ao `runner.run` (shell=False)
-- tenta parsear saída estruturada quando aplicável
-- retorna payload padronizado via `parser.raw_payload`
+Each wrapper:
+- typed arguments via kwargs
+- builds an argv list
+- delegates to `runner.run` (shell=False)
+- tries to parse structured output when applicable
+- returns a standardized payload via `parser.raw_payload`
 """

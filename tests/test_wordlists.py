@@ -1,4 +1,4 @@
-"""Testa aliases de wordlists: sempre resolvem para path no container."""
+"""Tests wordlist aliases: they always resolve to a path inside the container."""
 
 from __future__ import annotations
 
@@ -15,13 +15,13 @@ class TestWordlistAliases:
         )
 
     def test_paths_point_inside_container(self):
-        """Nenhum path deve apontar para /home/ do host."""
+        """No path should point to a host /home/ directory."""
         for alias, path in WORDLISTS.items():
             assert path.startswith("/usr/share/"), (
-                f"alias {alias!r} aponta para {path!r} — deve ser /usr/share/..."
+                f"alias {alias!r} points to {path!r} — it must be /usr/share/..."
             )
             assert "/home/" not in path, (
-                f"alias {alias!r} aponta para path do host: {path!r}"
+                f"alias {alias!r} points to a host path: {path!r}"
             )
 
     def test_unknown_alias_raises_keyerror(self):

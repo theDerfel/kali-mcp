@@ -1,4 +1,4 @@
-"""Configuração de testes: paths e fixtures compartilhadas."""
+"""Test configuration: paths and shared fixtures."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import os
 import sys
 from pathlib import Path
 
-# Garante que kali_mcp seja importável sem instalação.
+# Ensures kali_mcp is importable without installation.
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 

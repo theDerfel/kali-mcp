@@ -1,11 +1,11 @@
 # kali-mcp
 
-Servidor MCP (Model Context Protocol) stdio que expõe o ecossistema Kali Linux
-rodando dentro de um container Distrobox. O Kali inteiro vira uma camada de
-ferramentas acessíveis a agentes de pentest (Claude Code, OpenCode, etc.) via
-MCP, com execução isolada do host.
+An MCP (Model Context Protocol) stdio server that exposes the Kali Linux
+ecosystem running inside a Distrobox container. The whole of Kali becomes a
+layer of tools accessible to pentest agents (Claude Code, OpenCode, etc.) via
+MCP, with execution isolated from the host.
 
-## Arquitetura
+## Architecture
 
 ```
 Host Linux
@@ -16,55 +16,55 @@ Host Linux
         └── kalilinux/kali-rolling
                 ├── nmap, nuclei, httpx, subfinder, sqlmap,
                 ├── hydra, hashcat, john, ffuf, gobuster,
-                └── todo o pool (~600 ferramentas, via kali_run)
+                └── the entire pool (~600 tools, via kali_run)
 ```
 
-Toda execução passa por `distrobox enter kali -- ...` com
-`subprocess.run(..., shell=False)`. Nada roda no host.
+Every execution goes through `distrobox enter kali -- ...` with
+`subprocess.run(..., shell=False)`. Nothing runs on the host.
 
-## Pré-requisitos
+## Prerequisites
 
-- **Linux** com Docker funcional sem sudo para o usuário atual.
-- O usuário atual no grupo `docker` (sem isso, qualquer `docker ps` falha e o
-  setup aborta com instrução clara).
+- **Linux** with a working Docker without sudo for the current user.
+- The current user in the `docker` group (without this, any `docker ps` fails
+  and the setup aborts with a clear instruction).
 - `python3 >= 3.11`.
-- `curl` (apenas se o Distrobox precisar ser instalado pelo script de setup).
+- `curl` (only if Distrobox needs to be installed by the setup script).
 
 ## Setup
 
 ```bash
-# 1. (uma vez) garantir acesso ao Docker sem sudo
+# 1. (once) ensure Docker access without sudo
 sudo usermod -aG docker $USER && newgrp docker
-# em alguns sistemas é necessário logout/login para o grupo surtir efeito
+# on some systems a logout/login is required for the group to take effect
 
-# 2. na raiz do projeto:
-scripts/bootstrap.sh          # cria venv + instala deps (editable)
-scripts/setup_distrobox.sh    # cria container; pergunta o metapacote (large/everything)
-scripts/install_alias.sh      # cria alias 'kali' + ~/.local/bin/kali
-scripts/register_mcp.sh       # registra em ~/.claude.json
+# 2. at the project root:
+scripts/bootstrap.sh          # creates venv + installs deps (editable)
+scripts/setup_distrobox.sh    # creates the container; prompts for the metapackage (large/everything)
+scripts/install_alias.sh      # creates the 'kali' alias + ~/.local/bin/kali
+scripts/register_mcp.sh       # registers in ~/.claude.json
 ```
 
-Depois de re-logado (ou `source ~/.bashrc`), `kali nmap -sV exemplo.com`
-executa dentro do container. Reinicie o Claude Code para carregar o MCP.
+After re-logging in (or `source ~/.bashrc`), `kali nmap -sV example.com`
+runs inside the container. Restart Claude Code to load the MCP.
 
-### Variáveis de ambiente
+### Environment variables
 
-| Variável | Default | Descrição |
-|----------|---------|-----------|
-| `KALI_MCP_CONTAINER` | `kali` | Nome do container Distrobox alvo. |
-| `KALI_MCP_LOG_LEVEL` | `INFO` | Nível de logging do servidor. |
-| `KALI_MCP_DEFAULT_TIMEOUT` | `900` | Timeout default (s) propagado para os wrappers. |
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `KALI_MCP_CONTAINER` | `kali` | Name of the target Distrobox container. |
+| `KALI_MCP_LOG_LEVEL` | `INFO` | Server logging level. |
+| `KALI_MCP_DEFAULT_TIMEOUT` | `900` | Default timeout (s) propagated to the wrappers. |
 
-## Tools disponíveis
+## Available tools
 
-### Dispatcher genérico
+### Generic dispatcher
 
-- `kali_run(tool, args, timeout_s=600)` — qualquer binário do Kali.
-- `kali_tools()` — lista binários disponíveis via `compgen -c`.
+- `kali_run(tool, args, timeout_s=600)` — any Kali binary.
+- `kali_tools()` — lists available binaries via `compgen -c`.
 
-### Wrappers tipados (22)
+### Typed wrappers (22)
 
-| Categoria | Tools |
+| Category | Tools |
 |-----------|-------|
 | `scanning` | nmap_scan, naabu_scan, sslscan_scan, masscan_scan |
 | `web` | ffuf_scan, gobuster_scan, nikto_scan, sqlmap_scan |
@@ -74,11 +74,11 @@ executa dentro do container. Reinicie o Claude Code para carregar o MCP.
 | `exploit` | searchsploit_lookup, msf_run_module, msf_search_modules |
 | `misc` | theharvester_scan, wpscan_run |
 
-Toda tool tipada devolve payload padronizado:
+Every typed tool returns a standardized payload:
 
 ```json
 {
-  "result": "<estruturado ou null>",
+  "result": "<structured or null>",
   "stdout": "...",
   "stderr": "...",
   "exit_code": 0,
@@ -90,7 +90,7 @@ Toda tool tipada devolve payload padronizado:
 
 ### Wordlists
 
-Não forneça paths arbitrários. Use aliases — todos resolvem para dentro do
+Do not supply arbitrary paths. Use aliases — all resolve inside the
 container (`/usr/share/wordlists/...`, `/usr/share/seclists/...`):
 
 ```
@@ -102,28 +102,29 @@ passwords-common   /usr/share/seclists/Passwords/Common-Credentials/10-million-p
 usernames          /usr/share/seclists/Usernames/Honeypot-Captures/multiplesources-users-from-bigfile.txt
 ```
 
-Lista completa via `from kali_mcp.wordlists import list_aliases`.
+Full list via `from kali_mcp.wordlists import list_aliases`.
 
-## Segurança
+## Security
 
-- `subprocess.run(shell=False)` em toda invocação de tool.
-- Regex estrita em `dispatcher._validate_tool`: `^[a-zA-Z0-9][a-zA-Z0-9+_.\-]*$`.
-- Rejeição de NUL e caracteres de controle em argumentos.
-- Logging estruturado de cada execução em `kali_mcp.runner`.
-- Timeouts obrigatórios (default 600s; alguns wrappers usam 900s ou 1800s).
-- Backup automático do `~/.claude.json` antes de qualquer edição.
-- Setup exige Docker funcional; aborta com mensagem clara em falha.
+- `subprocess.run(shell=False)` on every tool invocation.
+- Strict regex in `dispatcher._validate_tool`: `^[a-zA-Z0-9][a-zA-Z0-9+_.\-]*$`.
+- Rejection of NUL and control characters in arguments.
+- Structured logging of every execution in `kali_mcp.runner`.
+- Mandatory timeouts (default 600s; some wrappers use 900s or 1800s).
+- Automatic backup of `~/.claude.json` before any edit.
+- Setup requires a working Docker; aborts with a clear message on failure.
 
-## Testes
+## Tests
 
 ```bash
 ~/.local/kali-mcp/venv/bin/python -m pytest
 ```
 
-Os testes não exigem container ativo — usam mocks para `subprocess.run`.
-Para testes integrados marque com `pytest.mark.integration`.
+The tests do not require an active container — they use mocks for
+`subprocess.run`. For integration tests mark them with
+`pytest.mark.integration`.
 
-## Estrutura
+## Structure
 
 ```
 kali-mcp/
@@ -132,11 +133,11 @@ kali-mcp/
 ├── scripts/                      bootstrap.sh, setup_distrobox.sh, install_alias.sh, register_mcp.sh
 ├── kali_mcp/
 │   ├── __init__.py
-│   ├── server.py                 FastMCP, registra tools
+│   ├── server.py                 FastMCP, registers tools
 │   ├── runner.py                 subprocess.run shell=False
 │   ├── dispatcher.py             kali_run / kali_tools
 │   ├── parser.py                 XML / JSONL / CSV
-│   ├── wordlists.py              aliases → paths no container
+│   ├── wordlists.py              aliases → paths inside the container
 │   └── tools/
 │       ├── scanning.py
 │       ├── web.py
@@ -150,27 +151,27 @@ kali-mcp/
 └── tests/                        pytest + fixtures
 ```
 
-## Adicionando novas tools
+## Adding new tools
 
-Crie uma função Python tipada em `kali_mcp/tools/<categoria>.py`,
-documente argumentos, monte `args: list[str]`, chame `runner.run(...)`,
-devolva o payload via `parser.raw_payload`. Em `server.py` registre com
-`mcp.tool(name="...")(...)`. Nenhuma outra mudança necessária.
+Create a typed Python function in `kali_mcp/tools/<category>.py`,
+document the arguments, build `args: list[str]`, call `runner.run(...)`,
+and return the payload via `parser.raw_payload`. In `server.py` register it
+with `mcp.tool(name="...")(...)`. No other change is needed.
 
-Para ferramentas fora das categorias atuais, prefira `kali_run` via
-`dispatcher.py` — é o caminho mais simples e cobre todo o pool.
+For tools outside the current categories, prefer `kali_run` via
+`dispatcher.py` — it is the simplest path and covers the entire pool.
 
 ## Troubleshooting
 
-### `distrobox enter kali` trava indefinidamente / `no such container kali`
+### `distrobox enter kali` hangs indefinitely / `no such container kali`
 
-O Distrobox autodetecta o container manager e **prioriza o Podman** quando
-presente no PATH. Se o container `kali` foi criado com Docker, o Podman não o
-enxerga, e `distrobox list` retorna vazio enquanto `distrobox enter` fica
-parado aguardando criação do container. Sintoma típico: o servidor MCP
-ultrapassa o timeout (120s, 1800s) sem responder.
+Distrobox auto-detects the container manager and **prioritizes Podman** when
+present in the PATH. If the `kali` container was created with Docker, Podman
+does not see it, and `distrobox list` returns empty while `distrobox enter`
+stalls waiting for the container to be created. Typical symptom: the MCP server
+exceeds the timeout (120s, 1800s) without responding.
 
-Solução: forçar o backend Docker. Crie `~/.distroboxrc`:
+Solution: force the Docker backend. Create `~/.distroboxrc`:
 
 ```bash
 cat > ~/.distroboxrc <<'EOF'
@@ -178,49 +179,49 @@ DBX_CONTAINER_MANAGER=docker
 EOF
 ```
 
-Esse arquivo é lido em runtime a cada `distrobox enter`, dispensando reinício
-do servidor MCP. Valide com:
+This file is read at runtime on every `distrobox enter`, no MCP server restart
+needed. Validate with:
 
 ```bash
-distrobox list                       # deve listar o container kali
-distrobox enter kali -- echo ok       # deve responder em poucos segundos
+distrobox list                       # should list the kali container
+distrobox enter kali -- echo ok       # should respond in a few seconds
 ```
 
 ### `permission denied while trying to connect to the docker API`
 
-O usuário atual não está no grupo `docker`. Execute uma vez:
+The current user is not in the `docker` group. Run once:
 
 ```bash
 sudo usermod -aG docker $USER && newgrp docker
 ```
 
-Em alguns sistemas é necessário logout/login para o grupo surtir efeito.
+On some systems a logout/login is required for the group to take effect.
 
-### Ferramentas não encontradas dentro do container
+### Tools not found inside the container
 
-A imagem `kalilinux/kali-rolling` é mínima. O metapacote escolhido em
-`scripts/setup_distrobox.sh` (`kali-linux-large` ou `kali-linux-everything`)
-instala o pool de ferramentas. Para instalar ferramentas individuais depois:
+The `kalilinux/kali-rolling` image is minimal. The metapackage chosen in
+`scripts/setup_distrobox.sh` (`kali-linux-large` or `kali-linux-everything`)
+installs the tool pool. To install individual tools afterwards:
 
 ```bash
 distrobox enter kali -- sudo apt install -y nmap nuclei sqlmap
 ```
 
-### `httpx` retorna `ModuleNotFoundError: No module named 'httpx'`
+### `httpx` returns `ModuleNotFoundError: No module named 'httpx'`
 
-Existe um binário Python `httpx` no PATH do host que está sendo capturado
-antes do prober do ProjectDiscovery dentro do container. Isso indica que o
-PATH do host está vazando para dentro do `distrobox enter`. Remova ou renomeie
-o shim Python em `~/.local/bin/httpx`, ou instale o `httpx` do ProjectDiscovery
-via Go dentro do container.
+There is a Python `httpx` binary in the host PATH that is being captured
+before the ProjectDiscovery prober inside the container. This indicates that
+the host PATH is leaking into `distrobox enter`. Remove or rename the Python
+shim in `~/.local/bin/httpx`, or install the ProjectDiscovery `httpx` via Go
+inside the container.
 
-### Timeout do cliente MCP em scans longos
+### MCP client timeout on long scans
 
-Scans ofensivos podem durar mais que o timeout default do cliente MCP. Para o
-Claude Code, configure um `timeout` (ms) elevado no bloco do servidor
-`kali-mcp` em `~/.claude.json`, ou ajuste `CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT`
-globalmente (em milissegundos; `0` desativa).
+Offensive scans may last longer than the default MCP client timeout. For
+Claude Code, configure a high `timeout` (ms) in the `kali-mcp` server block
+in `~/.claude.json`, or adjust `CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT` globally
+(in milliseconds; `0` disables it).
 
-## Licença
+## License
 
 MIT.

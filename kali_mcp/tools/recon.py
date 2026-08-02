@@ -1,10 +1,10 @@
 """
-recon.py — reconhecimento HTTP e templates de vulnerabilidades.
+recon.py — HTTP reconnaissance and vulnerability templates.
 
 Wrappers:
-- nuclei: scanner de templates (saída JSONL)
-- httpx: probing HTTP multiplexado (saída JSONL)
-- katana: crawler web (saída texto com URLs)
+- nuclei: template scanner (JSONL output)
+- httpx: multiplexed HTTP probing (JSONL output)
+- katana: web crawler (text output with URLs)
 """
 
 from __future__ import annotations
@@ -25,14 +25,14 @@ def nuclei_scan(
     timeout_s: float = 900.0,
 ) -> dict[str, Any]:
     """
-    Executa `nuclei` (saída JSONL padronizada).
+    Runs `nuclei` (standardized JSONL output).
 
     Args:
-        target: URL, host ou arquivo de alvos.
-        severity: filtro de severidade (`["critical", "high"]`).
-        tags: filtro por tags (`["cve"]`).
-        templates: templates específicos.
-        jsonl_output: ativa `-jsonl`.
+        target: URL, host or targets file.
+        severity: severity filter (`["critical", "high"]`).
+        tags: tag filter (`["cve"]`).
+        templates: specific templates.
+        jsonl_output: enables `-jsonl`.
     """
     args = ["-u", target, "-silent", "-nc"]
     if severity:
@@ -76,15 +76,15 @@ def httpx_scan(
     timeout_s: float = 600.0,
 ) -> dict[str, Any]:
     """
-    Probing HTTP multiplexado via `httpx`.
+    Multiplexed HTTP probing via `httpx`.
 
     Args:
-        targets: lista de URLs OU URL única.
-        ports: portas específicas.
-        status_code: incluir código de status no resultado.
-        tech_detect: ativar detecção de tecnologias.
-        follow_redirects: ativar `-follow-redirects`.
-        json_output: ativa saída JSON.
+        targets: list of URLs or a single URL.
+        ports: specific ports.
+        status_code: include status code in the result.
+        tech_detect: enable technology detection.
+        follow_redirects: enable `-follow-redirects`.
+        json_output: enables JSON output.
     """
     if isinstance(targets, str):
         target_list = [targets]
@@ -134,12 +134,12 @@ def katana_crawl(
     timeout_s: float = 900.0,
 ) -> dict[str, Any]:
     """
-    Crawling HTTP via `katana`.
+    HTTP crawling via `katana`.
 
     Args:
-        target: URL inicial.
-        depth: profundidade máxima de crawling.
-        jsonl: ativa saída JSONL (v2+).
+        target: starting URL.
+        depth: maximum crawl depth.
+        jsonl: enables JSONL output (v2+).
     """
     args = ["-u", target, "-silent", "-nc"]
     if depth is not None:

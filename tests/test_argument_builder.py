@@ -1,8 +1,8 @@
 """
-Testa a montagem de argumentos dos wrappers tipados.
+Tests argument assembly for the typed wrappers.
 
-Cada teste isola a montagem de argv interceptando o `runner.run` via mock,
-permitindo verificar flags sem precisar de container ativo.
+Each test isolates argv assembly by intercepting `runner.run` via a mock,
+making it possible to verify flags without an active container.
 """
 
 from __future__ import annotations
@@ -40,7 +40,7 @@ from kali_mcp.tools.exploit import (
 
 
 def _mock_run(args_for_call, **extra):
-    """Cria um Mock para runner.run que retorna sucesso."""
+    """Creates a Mock for runner.run that returns success."""
     m = MagicMock()
     m.return_value = MagicMock(
         exit_code=0,
@@ -157,7 +157,7 @@ class TestFfuf:
 
     def test_missing_wordlist_raises(self):
         with pytest.raises(KeyError):
-            # Alias desconhecido cai em KeyError do wordlists.resolve_wordlist
+            # Unknown alias falls into KeyError from wordlists.resolve_wordlist
             ffuf_scan("https://example.com", wordlist_alias="nonexistent")
 
     def test_explicit_none_rejected(self):
@@ -264,7 +264,7 @@ class TestDnsTools:
         )
         dnsx_resolve(["example.com", "sub.example.com"])
         args = mock_run.call_args[0][1]
-        # dnsx aceita múltiplos domínios posicionais
+        # dnsx accepts multiple positional domains
         assert "example.com" in args
         assert "sub.example.com" in args
         assert "-json" in args
@@ -405,11 +405,11 @@ class TestExploit:
             exit_code=0, stdout="", stderr="",
             duration_s=0.1, timeout_hit=False, command=(),
         )
-        # Aspas simples no input devem ser escapadas para não quebrar o shell.
+        # Single quotes in the input must be escaped so they do not break the shell.
         msf_run_module("use auxiliary/scanner/ssh/ssh_login\nrun\nexit")
         args = mock_run.call_args[0][1]
         assert args[0] == "-q"
         assert args[1] == "-x"
-        # última argv carrega o comando
+        # the last argv carries the command
         assert isinstance(args[2], str)
         assert "use auxiliary/" in args[2]

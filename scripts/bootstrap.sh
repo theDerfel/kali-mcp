@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# bootstrap.sh — cria o venv do kali-mcp e instala dependências.
-# Idempotente: re-rodar não corrompe.
+# bootstrap.sh — creates the kali-mcp venv and installs dependencies.
+# Idempotent: re-running does not corrupt anything.
 
 set -euo pipefail
 
@@ -13,7 +13,7 @@ echo "[bootstrap] Venv:   $VENV"
 echo "[bootstrap] Project: $PROJECT_DIR"
 
 if [[ ! -d "$VENV" ]]; then
-    echo "[bootstrap] criando venv..."
+    echo "[bootstrap] creating venv..."
     "$PYTHON_BIN" -m venv "$VENV"
 fi
 
@@ -23,14 +23,14 @@ source "$VENV/bin/activate"
 echo "[bootstrap] upgrade pip..."
 pip install --upgrade pip --quiet
 
-echo "[bootstrap] instalando deps..."
+echo "[bootstrap] installing deps..."
 pip install --quiet -e "$PROJECT_DIR[dev]"
 
-echo "[bootstrap] validando import..."
+echo "[bootstrap] validating import..."
 "$VENV/bin/python" -c "from mcp.server.fastmcp import FastMCP; from kali_mcp import server; print('OK')"
 
-echo "[bootstrap] concluído."
-echo "[bootstrap] Próximos passos:"
-echo "  1. scripts/setup_distrobox.sh   # cria o container (interativo)"
-echo "  2. scripts/install_alias.sh     # cria alias e /usr/local/bin/kali"
-echo "  3. scripts/register_mcp.sh      # registra em ~/.claude.json"
+echo "[bootstrap] done."
+echo "[bootstrap] Next steps:"
+echo "  1. scripts/setup_distrobox.sh   # creates the container (interactive)"
+echo "  2. scripts/install_alias.sh     # creates alias and ~/.local/bin/kali"
+echo "  3. scripts/register_mcp.sh      # registers in ~/.claude.json"

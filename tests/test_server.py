@@ -1,4 +1,4 @@
-"""Sanity-check do servidor: registra todas as tools."""
+"""Server sanity check: registers all tools."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ class TestServer:
     def test_all_tools_registered(self):
         tools = asyncio.run(mcp.list_tools())
         names = {t.name for t in tools}
-        # Wrappers tipados que o prompt exige.
+        # Typed wrappers required by the prompt.
         expected = {
             "nmap_scan",
             "naabu_scan",
@@ -29,8 +29,8 @@ class TestServer:
             "kali_run",
             "kali_tools",
         }
-        # Procuramos os mesmos tools pelos nomes próximos; exigimos
-        # presença por categorias (não por nomes literais).
+        # We look for the same tools by close names; we require presence
+        # by category (not by literal names).
         categories = {
             "scanning": {"nmap_scan", "naabu_scan", "sslscan_scan", "masscan_scan"},
             "web": {"ffuf_scan", "gobuster_scan", "nikto_scan", "sqlmap_scan"},
@@ -42,14 +42,14 @@ class TestServer:
         }
         for cat, members in categories.items():
             missing = members - names
-            assert not missing, f"categoria {cat} sem {missing}"
+            assert not missing, f"category {cat} missing {missing}"
 
-        # Sempre
+        # Always
         assert "kali_run" in names
         assert "kali_tools" in names
 
     def test_total_tool_count_reasonable(self):
-        """A contagem deve estar entre 18 e 26 (tipadas + dispatcher)."""
+        """The count must be between 18 and 26 (typed + dispatcher)."""
         tools = asyncio.run(mcp.list_tools())
         n = len(tools)
-        assert 18 <= n <= 26, f"contagem de tools fora do esperado: {n}"
+        assert 18 <= n <= 26, f"tool count out of the expected range: {n}"

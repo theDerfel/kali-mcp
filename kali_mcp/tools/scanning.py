@@ -1,11 +1,11 @@
 """
-scanning.py — port scanning e reconhecimento de superfície.
+scanning.py — port scanning and surface reconnaissance.
 
 Wrappers:
-- nmap: scanner principal (saída XML estruturada)
-- naabu: port scanner rápido (saída JSON)
-- sslscan: análise TLS/SSL
-- masscan: port scanner de altíssimo throughput
+- nmap: primary scanner (structured XML output)
+- naabu: fast port scanner (JSON output)
+- sslscan: TLS/SSL analysis
+- masscan: very high throughput port scanner
 """
 
 from __future__ import annotations
@@ -29,18 +29,18 @@ def nmap_scan(
     timeout_s: float = 900.0,
 ) -> dict[str, Any]:
     """
-    Executa `nmap` com saída XML estruturada.
+    Runs `nmap` with structured XML output.
 
     Args:
-        target: IP, hostname ou CIDR.
-        ports: lista de portas (`"22,80,443"`) ou range (`"1-1024"`).
-        scripts: lista de NSE scripts (`["vuln"]`, `["http-headers"]`).
-        version_detection: ativa `-sV`.
-        os_detection: ativa `-O` (requer root no container).
-        aggressive: ativa `-A` (igual a `-sV -sC -O --traceroute`).
-        no_ping: ativa `-Pn`.
-        timing_template: 0..5 (ex.: 4 para `-T4`).
-        timeout_s: timeout total.
+        target: IP, hostname or CIDR.
+        ports: list of ports (`"22,80,443"`) or range (`"1-1024"`).
+        scripts: list of NSE scripts (`["vuln"]`, `["http-headers"]`).
+        version_detection: enables `-sV`.
+        os_detection: enables `-O` (requires root inside the container).
+        aggressive: enables `-A` (equivalent to `-sV -sC -O --traceroute`).
+        no_ping: enables `-Pn`.
+        timing_template: 0..5 (e.g.: 4 for `-T4`).
+        timeout_s: total timeout.
     """
     args: list[str] = []
     if version_detection:
@@ -53,13 +53,13 @@ def nmap_scan(
         args.append("-Pn")
     if timing_template is not None:
         if not 0 <= timing_template <= 5:
-            raise ValueError("timing_template deve estar entre 0 e 5")
+            raise ValueError("timing_template must be between 0 and 5")
         args.append(f"-T{timing_template}")
     if ports:
         args += ["-p", ports]
     if scripts:
         args += ["--script", ",".join(scripts)]
-    # XML no stdout via `-oX -`
+    # XML on stdout via `-oX -`
     args += ["-oX", "-", target]
 
     r = run("nmap", args, timeout_s=timeout_s)
@@ -90,12 +90,12 @@ def naabu_scan(
     timeout_s: float = 600.0,
 ) -> dict[str, Any]:
     """
-    Executa `naabu` com saída JSON.
+    Runs `naabu` with JSON output.
 
     Args:
-        target: host ou arquivo de hosts.
-        ports: range de portas (ex.: "80,443" ou "1-1024").
-        rate: pacotes por segundo.
+        target: host or hosts file.
+        ports: port range (e.g.: "80,443" or "1-1024").
+        rate: packets per second.
     """
     args: list[str] = []
     if ports:
@@ -125,7 +125,7 @@ def sslscan_scan(
     timeout_s: float = 300.0,
 ) -> dict[str, Any]:
     """
-    Executa `sslscan` e devolve texto bruto (tool não suporta JSON estável).
+    Runs `sslscan` and returns raw text (the tool has no stable JSON output).
     """
     args = [target]
     r = run("sslscan", args, timeout_s=timeout_s)
@@ -147,9 +147,9 @@ def masscan_scan(
     timeout_s: float = 900.0,
 ) -> dict[str, Any]:
     """
-    Executa `masscan` em modo silencioso com saída em formato de lista.
+    Runs `masscan` in silent mode with list-formatted output.
 
-    Requer privilégios de rede dentro do container; distrobox encaminha.
+    Requires network privileges inside the container; distrobox forwards them.
     """
     args = [target, "-p", ports, "--rate", str(rate), "-oL", "-"]
     r = run("masscan", args, timeout_s=timeout_s)

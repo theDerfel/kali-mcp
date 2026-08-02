@@ -1,10 +1,10 @@
 """
-passwords.py — bruteforce e quebra de hashes.
+passwords.py — bruteforce and hash cracking.
 
 Wrappers:
-- hydra: bruteforce de protocolos de rede
-- hashcat: quebra de hashes via GPU/CPU
-- john: quebra de hashes via CPU
+- hydra: network protocol bruteforce
+- hashcat: hash cracking via GPU/CPU
+- john: hash cracking via CPU
 """
 
 from __future__ import annotations
@@ -27,16 +27,16 @@ def hydra_attack(
     timeout_s: float = 900.0,
 ) -> dict[str, Any]:
     """
-    Executa `hydra` contra um serviço.
+    Runs `hydra` against a service.
 
     Args:
-        target: host alvo.
-        service: protocolo (`"ssh"`, `"ftp"`, `"http-post-form"`).
-        user: usuário único.
-        user_list_alias: alias de wordlist de usuários.
-        password: senha única.
-        password_list_alias: alias de wordlist de senhas (default: rockyou).
-        port: porta específica.
+        target: target host.
+        service: protocol (`"ssh"`, `"ftp"`, `"http-post-form"`).
+        user: single user.
+        user_list_alias: user wordlist alias.
+        password: single password.
+        password_list_alias: password wordlist alias (default: rockyou).
+        port: specific port.
     """
     from ..wordlists import resolve_wordlist
 
@@ -74,19 +74,19 @@ def hashcat_crack(
     timeout_s: float = 1800.0,
 ) -> dict[str, Any]:
     """
-    Executa `hashcat` em modo CPU (`-D 1`).
+    Runs `hashcat` in CPU mode (`-D 1`).
 
     Args:
-        hash_or_file: hash único OU path de arquivo de hashes no container.
-        mode: tipo de hash (`0` MD5, `100` SHA1, `1000` NTLM, etc.).
-        wordlist_alias: alias de wordlist.
-        rules: arquivo de regras (path no container).
+        hash_or_file: single hash OR path to a hash file inside the container.
+        mode: hash type (`0` MD5, `100` SHA1, `1000` NTLM, etc.).
+        wordlist_alias: wordlist alias.
+        rules: rules file (path inside the container).
         attack_mode: 0=straight, 1=combinator, 3=bruteforce, 6/7=hybrid.
     """
     from ..wordlists import resolve_wordlist
 
     if not 0 <= attack_mode <= 7:
-        raise ValueError("attack_mode deve estar entre 0 e 7")
+        raise ValueError("attack_mode must be between 0 and 7")
     args: list[str] = ["-m", str(mode), "-a", str(attack_mode), "-D", "1", "--force"]
     if rules:
         args += ["-r", rules]
@@ -111,12 +111,12 @@ def john_crack(
     timeout_s: float = 1800.0,
 ) -> dict[str, Any]:
     """
-    Executa `john` (John the Ripper) contra arquivo de hashes.
+    Runs `john` (John the Ripper) against a hash file.
 
     Args:
-        hash_file: path de arquivo de hashes no container.
-        wordlist_alias: alias de wordlist.
-        format: força formato (`"raw-md5"`, `"nt"`, etc.).
+        hash_file: path to a hash file inside the container.
+        wordlist_alias: wordlist alias.
+        format: force format (`"raw-md5"`, `"nt"`, etc.).
     """
     from ..wordlists import resolve_wordlist
 

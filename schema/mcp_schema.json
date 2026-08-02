@@ -1,14 +1,14 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "title": "kali-mcp tool schemas",
-    "description": "Esquema de entrada/saida das tools expostas pelo servidor kali-mcp.",
+    "description": "Input/output schema of the tools exposed by the kali-mcp server.",
     "definitions": {
         "RunResult": {
             "type": "object",
             "required": ["result", "stdout", "stderr", "exit_code", "duration_s", "timeout_hit", "parse_error"],
             "properties": {
                 "result": {
-                    "description": "Saida estruturada parseada (XML->JSON, JSONL->lista, etc.) ou null.",
+                    "description": "Parsed structured output (XML->JSON, JSONL->list, etc.) or null.",
                     "type": ["object", "array", "string", "null"]
                 },
                 "stdout": {"type": "string"},
@@ -26,12 +26,12 @@
                 "tool": {
                     "type": "string",
                     "pattern": "^[a-zA-Z0-9][a-zA-Z0-9+_._-]*$",
-                    "description": "Nome do binario dentro do container Kali."
+                    "description": "Binary name inside the Kali container."
                 },
                 "args": {
                     "type": "array",
                     "items": {"type": "string"},
-                    "description": "Argumentos posicionais; nunca tratados como shell."
+                    "description": "Positional arguments; never treated as shell."
                 },
                 "timeout_s": {
                     "type": "number",
@@ -43,11 +43,11 @@
         "kali_tools_output": {
             "type": "array",
             "items": {"type": "string"},
-            "description": "Lista de binarios disponiveis no container."
+            "description": "List of binaries available in the container."
         },
         "wordlist_alias": {
             "type": "string",
-            "description": "Alias de wordlist (ex.: 'rockyou', 'directory-medium'). Paths arbitrarios nao sao aceitos."
+            "description": "Wordlist alias (e.g.: 'rockyou', 'directory-medium'). Arbitrary paths are not accepted."
         }
     }
 }

@@ -1,13 +1,13 @@
 """
-Dispatcher genérico.
+Generic dispatcher.
 
-Permite executar qualquer binário disponível dentro do Kali sem exigir
-wrapper específico. É o mecanismo que cobre todo o restante do pool de
-ferramentas (600+).
+Allows running any binary available inside Kali without requiring a
+specific wrapper. It is the mechanism that covers the rest of the tool
+pool (600+).
 
-Validação defensiva: mesmo com shell=False, validamos nome de tool e
-argumentos para evitar injeção em camadas superiores e garantir
-comportamento previsível.
+Defensive validation: even with shell=False, we validate the tool name
+and arguments to prevent injection in upper layers and guarantee
+predictable behavior.
 """
 
 from __future__ import annotations
@@ -21,31 +21,31 @@ from .parser import raw_payload
 
 logger = logging.getLogger("kali_mcp.dispatcher")
 
-# Nome de binário: letras, dígitos, + _ . - ; começa com alfanumérico.
+# Binary name: letters, digits, + _ . - ; must start with alphanumeric.
 _TOOL_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9+_.\-]*$")
 
-# Argumento "seguro": qualquer caractere ASCII visível exceto NUL e newline.
-# Permite URLs, paths, flags. Rejeita controle.
+# "Safe" argument: any visible ASCII character except NUL and newline.
+# Allows URLs, paths, flags. Rejects control characters.
 _ARG_RE = re.compile(r"^[^\x00-\x1f\x7f]*$")
 
 
 def _validate_tool(tool: str) -> None:
     if not isinstance(tool, str) or not tool:
-        raise ValueError("tool deve ser string não vazia")
+        raise ValueError("tool must be a non-empty string")
     if not _TOOL_RE.match(tool):
-        raise ValueError(f"nome de tool inválido: {tool!r}")
+        raise ValueError(f"invalid tool name: {tool!r}")
 
 
 def _validate_args(args: list[str]) -> None:
     if not isinstance(args, (list, tuple)):
-        raise ValueError("args deve ser lista")
+        raise ValueError("args must be a list")
     for a in args:
         if not isinstance(a, str):
-            raise ValueError(f"argumento não-string: {a!r}")
+            raise ValueError(f"non-string argument: {a!r}")
         if "\x00" in a:
-            raise ValueError("argumento contém NUL")
+            raise ValueError("argument contains NUL")
         if not _ARG_RE.match(a):
-            raise ValueError(f"argumento contém caractere de controle: {a!r}")
+            raise ValueError(f"argument contains a control character: {a!r}")
 
 
 def kali_run(
@@ -54,13 +54,13 @@ def kali_run(
     timeout_s: float = 600.0,
 ) -> dict[str, Any]:
     """
-    Executa qualquer binário disponível dentro do Kali via Distrobox.
+    Runs any binary available inside Kali via Distrobox.
 
-    Exemplo:
+    Example:
         kali_run("cewl", ["https://site"])
         -> distrobox enter kali -- cewl https://site
 
-    Retorna payload padronizado:
+    Returns a standardized payload:
         {"result": null, "stdout": ..., "stderr": ...,
          "exit_code": 0, "duration_s": ..., "timeout_hit": false,
          "parse_error": null}
@@ -82,18 +82,18 @@ def kali_run(
 
 def kali_tools() -> list[str]:
     """
-    Lista binários disponíveis dentro do container Kali.
+    Lists binaries available inside the Kali container.
 
-    Usa `compgen -c` (mais rápido) com fallback para `ls /usr/bin`.
+    Uses `compgen -c` (faster) with a fallback to `ls /usr/bin`.
     """
-    # compgen -c lista todos os comandos disponíveis no shell.
+    # compgen -c lists every command available in the shell.
     result = run(
         "bash",
         ["-lc", "compgen -c 2>/dev/null | sort -u || ls /usr/bin"],
         timeout_s=60.0,
     )
     if result.exit_code != 0 or not result.stdout:
-        # fallback explícito
+        # explicit fallback
         result = run("ls", ["/usr/bin"], timeout_s=60.0)
 
     tools = sorted({line.strip() for line in result.stdout.splitlines() if line.strip()})

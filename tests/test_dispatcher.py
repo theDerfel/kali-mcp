@@ -1,4 +1,4 @@
-"""Testa o dispatcher: validação e genericidade de kali_run."""
+"""Tests the dispatcher: validation and genericity of kali_run."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from kali_mcp.dispatcher import kali_run, kali_tools
 
 
 class TestToolNameValidation:
-    """Tool deve casar com regex estrita (defesa em profundidade)."""
+    """Tool must match the strict regex (defense in depth)."""
 
     @patch("kali_mcp.dispatcher.run")
     def test_valid_tool_name(self, mock_run):
@@ -92,7 +92,7 @@ class TestKaliToolsFallback:
 
     @patch("kali_mcp.dispatcher.run")
     def test_kali_tools_fallback_to_ls(self, mock_run):
-        # Falha do compgen: cai em ls /usr/bin
+        # compgen failure: falls back to ls /usr/bin
         mock_run.return_value = MagicMock(
             exit_code=0, stdout="cat\nls\nnmap\n", stderr="",
             duration_s=0.1, timeout_hit=False,
